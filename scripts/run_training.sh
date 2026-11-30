@@ -65,5 +65,5 @@ curl -sd "${MSG}" \
      -H "Title: ${TITLE}" \
      -H "Priority: ${PRIORITY}" \
      -H "Tags: ${TAG}" \
-     https://ntfy.sh/air-quality-monitor-1975
+     https://ntfy.sh/"${NTFY_TOPIC}"
 
