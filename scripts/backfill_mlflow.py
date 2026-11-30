@@ -1,7 +1,7 @@
 import joblib
-import mlflow
 from mlflow.tracking import MlflowClient
 
+import mlflow
 from air_quality_monitor.config import Config
 
 models_to_backfill = [

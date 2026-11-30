@@ -16,13 +16,14 @@ from datetime import datetime
 from math import sqrt
 
 import jsonlines
-import mlflow
 import pandas as pd
 from lightgbm import LGBMRegressor
 from mlflow.tracking import MlflowClient
 from scipy.stats import loguniform, randint, uniform
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from xgboost import XGBRegressor
+
+import mlflow
 
 from .config import Config
 
@@ -414,6 +415,7 @@ class Trainer:
             data_params,
             model if include_model else None,
             run_name if include_model else None,
+            artifact_path=str(self.data_path) if include_model else None,
         )
 
         # JSON
