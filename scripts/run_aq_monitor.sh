@@ -4,10 +4,12 @@
 
 APP_DIR="/home/doug/apps/air-quality-monitor"
 PYTHON="$APP_DIR/.venv/bin/python"
+# shellcheck disable=SC2086
 BASENAME=$(basename $0)
 
 # Get environment variables
 set -a
+# shellcheck disable=SC1091
 source ${APP_DIR}/.env
 set +a
 
@@ -18,31 +20,40 @@ LOCKFILE="/tmp/${BASENAME}.lock"
 cd $APP_DIR || exit 1
 
 # Lock to prevent overlapping runs
-exec 200> $LOCKFILE
+exec 200> "$LOCKFILE"
 flock -n 200 || exit 1
 
 # Execute the job
-$PYTHON -m air_quality_monitor.main collect >> ${LOGFILE} 2>&1
-$PYTHON -m air_quality_monitor.main predict >> ${LOGFILE} 2>&1
+$PYTHON -m air_quality_monitor.main collect >> "${LOGFILE}" 2>&1
+$PYTHON -m air_quality_monitor.main predict >> "${LOGFILE}" 2>&1
 
 # Send notifications
-if grep -qiE "ERROR | WARNING | IQAir API" ${LOGFILE}; then
-    if grep -iq "ERROR" ${LOGFILE}; then
-        LMSG=$(grep -iE "ERROR | WARNING | IQAir API" ${LOGFILE})
-        MSG="ERROR in collection/prediction:"$'\n'"${LMSG}"
+if grep -qiE "ERROR | WARNING | IQAir API" "${LOGFILE}"; then
+    if grep -iq "ERROR" "${LOGFILE}"; then
+        MSG=$(grep -iE "ERROR | WARNING | IQAir API" "${LOGFILE}")
+        TITLE="ERROR in collection/prediction"
         PRIORITY="high"
-    elif grep -iq "WARNING" ${LOGFILE}; then
-        LMSG=$(grep -iE "WARNING | IQAir API" ${LOGFILE})
-        MSG="WARNING in collection/prediction:"$'\n'"${LMSG}"
+        TAG="rotating_light"
+    elif grep -iq "WARNING" "${LOGFILE}"; then
+        MSG=$(grep -iE "WARNING | IQAir API" "${LOGFILE}")
+        TITLE="WARNING in collection/prediction"
         PRIORITY="default"
+        TAG="warning"
     else
-        LMSG=$(grep -iE "IQAir API" ${LOGFILE})
-        MSG="Collection/prediction completed successfully:"$'\n'"$LMSG"
+        MSG=$(grep -iE "IQAir API" "${LOGFILE}")
+        TITLE="Collection/prediction completed successfully"
         PRIORITY="low"
+        TAG="white_check_mark"
     fi
 else
-    MSG="Collection/prediction completed but no completion message found. Better check the result!"
+    MSG="but no completion message found. Better check the result!"
+    TITLE="Collection/prediction completed"
     PRIORITY="default"
+    TAG="warning"
 fi
     
-curl -sd "${MSG}" -H "Priority: ${PRIORITY}" https://ntfy.sh/air-quality-monitor-1975
+curl -sd "${MSG}" \
+     -H "Title: ${TITLE}" \
+     -H "Priority: ${PRIORITY}" \
+     -H "Tags: ${TAG}" \
+     https://ntfy.sh/air-quality-monitor-1975
