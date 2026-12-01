@@ -199,9 +199,12 @@ class FeatureEngineer:
         # Rename for neatness
         joined_df = joined_df.rename(columns={"collected_at_we": "collected_at"})
 
-        self.logger.info(
-            f"Feature engineering complete: {len(joined_df)} rows for {joined_df['city'].nunique()} cities"
-        )
+        if "city" in joined_df.columns:
+            city_count = joined_df["city"].nunique()
+        else:
+            city_count = joined_df.columns.str.startswith("city_").sum()
+
+        self.logger.info(f"Feature engineering complete: {len(joined_df)} rows for {city_count} cities")
 
         return joined_df
 
