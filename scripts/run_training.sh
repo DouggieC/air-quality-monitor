@@ -28,9 +28,9 @@ DATE_DESC=$(date +"%b %Y")
 VERSION=$(date +"%Y%m")
 
 # Execute the job
-$PYTHON -m air_quality_monitor.main prepare >> "${LOGFILE}" 2>&1 && 
-    cp -p data/training_data.parquet data/training_data_"${VERSION}".parquet
-$PYTHON -m air_quality_monitor.main training \
+#$PYTHON -m air_quality_monitor.main prepare >> "${LOGFILE}" 2>&1 && 
+#    cp -p data/training_data.parquet data/training_data_"${VERSION}".parquet
+$PYTHON -m air_quality_monitor.main train \
     --data-version "${VERSION}" \
     --data-filename data/training_data_"${VERSION}".parquet \
     --data-description "Monthly run for ${DATE_DESC}" \

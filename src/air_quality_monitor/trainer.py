@@ -346,18 +346,35 @@ class Trainer:
             mlflow.log_artifact(artifact_path)
         if model:
             model_type = type(model).__module__.split(".")[0]
-            model_info = getattr(mlflow, model_type).log_model(
-                model,
-                "model",
-                registered_model_name=reg_model_name,
-                skops_trusted_types=[
-                    "collections.OrderedDict",
-                    "lightgbm.basic.Booster",
-                    "lightgbm.sklearn.LGBMRegressor",
-                    "xgboost.core.Booster",
-                    "xgboost.sklearn.XGBRegressor",
-                ],
-            )
+            #model_info = getattr(mlflow, model_type).log_model(
+            #    model,
+            #    name="model",
+            #    registered_model_name=reg_model_name,
+            #    skops_trusted_types=[
+            #        "collections.OrderedDict",
+            #        "lightgbm.basic.Booster",
+            #        "lightgbm.sklearn.LGBMRegressor",
+            #        "xgboost.core.Booster",
+            #        "xgboost.sklearn.XGBRegressor",
+            #    ],
+            #)
+            if model_type == "lightgbm":
+                 model_info = mlflow.lightgbm.log_model(
+                     model,
+                     name="model",
+                     registered_model_name=reg_model_name,
+                     skops_trusted_types=[
+                         "collections.OrderedDict",
+                         "lightgbm.basic.Booster",
+                         "lightgbm.sklearn.LGBMRegressor",
+                     ],
+                 )
+            else:
+                model_info = getattr(mlflow, model_type).log_model(
+                    model,
+                    name="model",
+                    registered_model_name=reg_model_name,
+                )
 
             current_version = model_info.registered_model_version
             version_date = datetime.now().strftime("%Y_%m")
