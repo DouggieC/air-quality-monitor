@@ -63,7 +63,9 @@ class FeatureEngineer:
             start_pred = as_of - pd.Timedelta(days=30)
             end_pred = as_of + pd.Timedelta(hours=1)  # Add an extra hour to allow for flooring
         else:
-            filter_aqi = filter_we = start_aqi = end_aqi = start_we = end_we = start_pred = end_pred = None
+            filter_aqi = filter_we = filter_pred = start_aqi = end_aqi = start_we = end_we = start_pred = (
+                end_pred
+            ) = None
 
         aqi_df = self.aqi_storage.read(time_filter_col=filter_aqi, start=start_aqi, end=end_aqi)
         we_df = self.weather_storage.read(time_filter_col=filter_we, start=start_we, end=end_we)
