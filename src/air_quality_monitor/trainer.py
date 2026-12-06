@@ -95,6 +95,11 @@ class Trainer:
             for name, model in models.items():
                 self.logger.info(f"Training {name}")
 
+                # Debug
+                if name == "lightgbm_short":
+                    self.logger.info(f"Skipping {name}")
+                    continue
+
                 metrics = self._train_and_log(
                     model,
                     X_train_range,
@@ -342,11 +347,14 @@ class Trainer:
         mlflow.log_params(hyperparams)
         if data_params:
             mlflow.log_params(data_params)
+
+        # Debug
+        self.logger.info(f"artifact_path: {artifact_path}")
         if artifact_path:
             mlflow.log_artifact(artifact_path)
         if model:
             model_type = type(model).__module__.split(".")[0]
-            #model_info = getattr(mlflow, model_type).log_model(
+            # model_info = getattr(mlflow, model_type).log_model(
             #    model,
             #    name="model",
             #    registered_model_name=reg_model_name,
@@ -357,18 +365,18 @@ class Trainer:
             #        "xgboost.core.Booster",
             #        "xgboost.sklearn.XGBRegressor",
             #    ],
-            #)
+            # )
             if model_type == "lightgbm":
-                 model_info = mlflow.lightgbm.log_model(
-                     model,
-                     name="model",
-                     registered_model_name=reg_model_name,
-                     skops_trusted_types=[
-                         "collections.OrderedDict",
-                         "lightgbm.basic.Booster",
-                         "lightgbm.sklearn.LGBMRegressor",
-                     ],
-                 )
+                model_info = mlflow.lightgbm.log_model(
+                    model,
+                    name="model",
+                    registered_model_name=reg_model_name,
+                    skops_trusted_types=[
+                        "collections.OrderedDict",
+                        "lightgbm.basic.Booster",
+                        "lightgbm.sklearn.LGBMRegressor",
+                    ],
+                )
             else:
                 model_info = getattr(mlflow, model_type).log_model(
                     model,
