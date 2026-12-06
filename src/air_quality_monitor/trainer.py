@@ -95,11 +95,6 @@ class Trainer:
             for name, model in models.items():
                 self.logger.info(f"Training {name}")
 
-                # Debug
-                if name == "lightgbm_short":
-                    self.logger.info(f"Skipping {name}")
-                    continue
-
                 metrics = self._train_and_log(
                     model,
                     X_train_range,
@@ -348,8 +343,6 @@ class Trainer:
         if data_params:
             mlflow.log_params(data_params)
 
-        # Debug
-        self.logger.info(f"artifact_path: {artifact_path}")
         if artifact_path:
             mlflow.log_artifact(artifact_path)
         if model:
