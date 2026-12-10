@@ -30,11 +30,15 @@ class Predictor:
 
         # Load from MLFlow
         mlflow.set_tracking_uri(Config.MLFLOW_TRACKING_URI)
-        self.models = {
-            "short": mlflow.pyfunc.load_model("models:/lightgbm_short@production"),
-            "medium": mlflow.pyfunc.load_model("models:/lightgbm_medium@production"),
-            "long": mlflow.pyfunc.load_model("models:/lightgbm_long@production"),
-        }
+
+        cache_dir = Config.MLFLOW_CACHE_DIR
+        self.models = {}
+        for name in ["short", "medium", "long"]:
+            local_path = mlflow.artifacts.download_artifacts(
+                artifact_uri=f"models:/lightgbm_{name}@production",
+                dst_path=str(cache_dir / name),
+            )
+            self.models[name] = mlflow.pyfunc.load_model(local_path)
 
         self.horizon_to_range = {
             0: "short",

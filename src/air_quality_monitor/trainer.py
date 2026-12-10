@@ -12,6 +12,7 @@ Logs experiments to MLflow.
 import hashlib
 import json
 import logging
+import shutil
 from datetime import datetime
 from math import sqrt
 
@@ -118,6 +119,12 @@ class Trainer:
 
         with open(Config.CONFIG_DIR / "model_metrics.json", "w") as f:
             json.dump(metrics_output, f, indent=2)
+
+        # Clear model cache so predictor downloads fresh models
+        cache_dir = Config.MLFLOW_CACHE_DIR
+        if cache_dir.exists():
+            shutil.rmtree(cache_dir)
+            self.logger.info("Cleared model cache")
 
         self.logger.info(f"Training complete: {len(metrics_output)} models trained and saved")
 

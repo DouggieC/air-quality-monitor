@@ -38,6 +38,7 @@ class Config:
 
     # MLflow configuration
     MLFLOW_DIR = BASE_DIR / "mlflow"
+    MLFLOW_CACHE_DIR = BASE_DIR / ".mlflow_cache"
     MLFLOW_DB_URI = f"sqlite:///{MLFLOW_DIR}/mlflow.db"
     MLFLOW_ARTIFACT_ROOT = str(MLFLOW_DIR / "artifacts")
     MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000")
