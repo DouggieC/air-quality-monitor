@@ -5,15 +5,17 @@
 APP_DIR="/home/doug/apps/air-quality-monitor"
 PYTHON="$APP_DIR/.venv/bin/python"
 BASENAME=$(basename "$0")
-LOG_DIR="/home/doug/cron/log"
-LOGFILE="${LOG_DIR}/${BASENAME}_$$.log"
-LOCKFILE="/tmp/${BASENAME}.lock"
 
 # Get environment variables
 set -a
 # shellcheck disable=SC1091
 source "${APP_DIR}/.env"
 set +a
+
+# Set after loading .env, so that it can't override them
+LOG_DIR="/home/doug/cron/log"
+LOGFILE="${LOG_DIR}/${BASENAME}_$$.log"
+LOCKFILE="/tmp/${BASENAME}.lock"
 
 # No "set -e": prediction should still run if collection fails
 set -uo pipefail
@@ -87,11 +89,17 @@ cleanup() {
     # Put any problems first
     MSG="${FAILURES}${problems:+${problems}$'\n'}${summary}"
 
-    curl -s --max-time 30 -d "${MSG}" \
+    # Record the outcome, as a failed notification can't report itself
+    local result
+    if result=$(curl -sS --fail --max-time 30 --retry 3 -o /dev/null -d "${MSG}" \
          -H "Title: ${TITLE}" \
          -H "Priority: ${PRIORITY}" \
          -H "Tags: ${TAG}" \
-         https://ntfy.sh/"${NTFY_TOPIC}"
+         https://ntfy.sh/"${NTFY_TOPIC:?not set in .env}" 2>&1); then
+        echo "Notification sent (priority: ${PRIORITY})" >> "$LOGFILE"
+    else
+        echo "Notification FAILED: ${result}" >> "$LOGFILE"
+    fi
 }
 
 # Lock to prevent overlapping runs
