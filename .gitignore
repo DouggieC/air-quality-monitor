@@ -219,6 +219,7 @@ k8s/postgres-secret.yaml
 mlflow.db
 mlruns/
 mlflow/
+.mlflow_cache/
 
 # Miscellaneous notes
 # notes/
